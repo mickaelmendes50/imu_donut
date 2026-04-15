@@ -1,0 +1,45 @@
+// AIDL interface - generates Binder code for C++, NDK, and Java
+aidl_interface {
+    name: "imu_aidl_donut",
+    srcs: ["aidl/com/android/imu_donut/IIMU.aidl"],
+    local_include_dir: "aidl",
+    owner: "donut",
+    unstable: true,
+    backend: {
+        cpp: { enabled: true },
+        ndk: { enabled: true },
+        java: { enabled: true },
+    },
+}
+
+// HAL shared library (no Binder - just hardware access)
+cc_library_shared {
+    name: "libimu_hal_donut",
+    srcs: [
+        "src/IMUHAL.cpp",
+        "src/LSM9DS1.cpp",
+        "src/I2CManager.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "liblog",
+    ],
+    cflags: ["-Wall", "-Werror", "-std=c++17"],
+    vendor: true,
+}
+
+// Binder Daemon
+cc_binary {
+    name: "imu_daemon_donut",
+    srcs: ["src/imu_daemon.cpp"],
+    shared_libs: [
+        "libbase",
+        "liblog",
+        "libbinder_ndk",
+        "libimu_hal_donut",
+        "imu_aidl_donut-ndk",
+    ],
+    init_rc: ["imu_donut.rc"],
+    cflags: ["-Wall", "-Werror", "-std=c++17"],
+    vendor: true,
+}
